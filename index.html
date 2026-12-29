@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#22303a">
+<title>우리집 스위치</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2322303a'/><rect x='9' y='5' width='14' height='22' rx='3' fill='%23f3f5f4'/><rect x='9' y='5' width='14' height='11' rx='3' fill='%23ffc95c'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+
+<section id="unsupported" class="page guide" hidden>
+  <h1>Bluefy 앱에서<br>열어 주세요</h1>
+  <p>사파리나 카카오톡 화면에서는 블루투스를 쓸 수 없어요. 무료 앱 하나만 설치하면 됩니다.</p>
+  <ol>
+    <li><span>App Store에서 Bluefy를 설치해요.</span>
+      <a class="btn primary" href="https://apps.apple.com/kr/app/bluefy-web-ble-browser/id1492822055">Bluefy 설치하기</a></li>
+    <li><span>이 페이지 주소를 복사해요.</span>
+      <button class="btn" id="copy">주소 복사</button>
+      <input id="address" readonly aria-label="페이지 주소"></li>
+    <li><span>Bluefy를 열고 위쪽 주소창에 붙여 넣어요.</span></li>
+  </ol>
+  <p class="note">안드로이드폰은 Chrome에서 열면 됩니다.</p>
+</section>
+
+<section id="setup" class="page guide" hidden>
+  <h1>스위처 연결하기</h1>
+  <p>벽에 붙은 스위처 가까이에서 진행해 주세요.</p>
+  <fieldset>
+    <legend>누르는 스위치가 몇 개인가요?</legend>
+    <div class="choices" id="setup-gangs">
+      <label><input type="radio" name="gangs" value="1"><span>1개</span></label>
+      <label><input type="radio" name="gangs" value="2"><span>2개</span></label>
+    </div>
+  </fieldset>
+  <button class="btn primary" id="find">스위처 찾기</button>
+  <p class="note">블루투스 사용을 물으면 허용하고, 목록에서 <b>SWITCHER_M</b>을 골라 주세요.</p>
+  <p class="error" id="setup-error" role="alert"></p>
+</section>
+
+<section id="home" class="page" hidden>
+  <header><h1 id="room"></h1><button id="battery" class="chip" aria-label="배터리 다시 확인">배터리 –</button></header>
+  <div id="plate"></div>
+  <div id="all" class="pair" hidden>
+    <button class="btn" data-all="on">모두 켜기</button><button class="btn" data-all="off">모두 끄기</button>
+  </div>
+</section>
+
+<section id="timers" class="page" hidden>
+  <header><h1>예약</h1><button class="chip" id="reload">새로고침</button></header>
+  <p class="lead">스위처에 저장돼서 휴대폰이 없어도 제시간에 켜고 꺼요.</p>
+  <ul id="list"></ul>
+  <button class="btn primary" id="add">예약 추가</button>
+</section>
+
+<section id="settings" class="page" hidden>
+  <header><h1>설정</h1></header>
+  <h2>이름</h2>
+  <div class="card rows">
+    <label>방 <input id="name-room" maxlength="12"></label>
+    <label id="row-name0"><span></span> <input id="name-0" maxlength="10"></label>
+    <label id="row-name1">두 번째 스위치 <input id="name-1" maxlength="10"></label>
+  </div>
+  <h2>누르는 깊이</h2>
+  <div class="card">
+    <p>소리는 나는데 불이 안 바뀌면 길게, 누를 때 스위처가 들썩이면 짧게 바꿔 주세요.</p>
+    <div class="choices" id="finger">
+      <label><input type="radio" name="finger" value="0"><span>짧게</span></label>
+      <label><input type="radio" name="finger" value="1"><span>중간</span></label>
+      <label><input type="radio" name="finger" value="2"><span>길게</span></label>
+    </div>
+    <div class="pair"><button class="btn" id="finger-try">움직여 보기</button><button class="btn" id="finger-save">저장</button></div>
+  </div>
+  <h2>스위처</h2>
+  <div class="card rows">
+    <label>스위치 2개 사용 <input type="checkbox" role="switch" id="two"></label>
+    <label>켜기·끄기가 반대로 돼요 <input type="checkbox" role="switch" id="reversed"></label>
+  </div>
+  <button class="btn" id="repick">다른 스위처 선택</button>
+  <p class="note">비공식 웹앱이에요. 설정은 이 휴대폰에만 저장되고, 스위처와는 블루투스로만 통신해요.</p>
+</section>
+</main>
+
+<div id="toast" role="status" aria-live="polite"><span></span><button hidden>다시 선택</button></div>
+
+<nav id="tabs" hidden>
+  <button data-tab="home">스위치</button><button data-tab="timers">예약</button><button data-tab="settings">설정</button>
+</nav>
+
+<dialog id="editor" aria-labelledby="editor-title">
+  <form method="dialog">
+    <h2 id="editor-title"></h2>
+    <input type="time" id="e-time" required aria-label="시각">
+    <div class="days" id="e-days"></div>
+    <div class="choices" id="e-gang"></div>
+    <div class="choices" id="e-on">
+      <label><input type="radio" name="e-on" value="1"><span>켜기</span></label>
+      <label><input type="radio" name="e-on" value="0"><span>끄기</span></label>
+    </div>
+    <p class="error" id="e-error" role="alert"></p>
+    <button class="btn primary" id="e-save" type="button">저장</button>
+    <div class="pair"><button class="btn danger" id="e-delete" type="button">삭제</button><button class="btn" id="e-close" type="button">닫기</button></div>
+  </form>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
